@@ -34,7 +34,15 @@ hr{width:74%;border:0;border-top:1px solid #d8b884;margin:10px auto 16px}
 b{display:block;color:#15604d;font:italic bold 19px Georgia;margin:9px 0 4px}
 small{font-size:14px}
 .flourish{color:#a87435;letter-spacing:5px}
-#flip{font-size:14px;margin-top:11px}
+
+#detail.invite .top button{width:46px;display:grid;place-items:center}
+.invite .stage{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.invite .stage:active{cursor:grabbing}
+.invite .card{transition:transform .48s cubic-bezier(.2,.68,.24,1)}
+.card.dragging{transition:none}
+.invite article:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,#50200655,transparent);opacity:var(--shade,0)}
+.invite article{position:relative}
+@media(prefers-reduced-motion:reduce){.invite .card{transition:none}}
 dialog{border:none;width:min(90%,360px)}
 dialog::backdrop{background:#280515bd}
 input{width:100%;padding:10px;border:1px solid #b78f65;text-align:center;border-radius:10px;letter-spacing:6px;font-size:20px;background:white}
@@ -107,7 +115,7 @@ b{font-size:22px}
 <section id="detail" hidden>
 <div class="top"><button onclick="location.hash='home'">‹　처음으로</button><span class="label">12 · 24</span></div>
 <div class="stage"><div class="card" id="card"></div></div>
-<button id="flip"></button>
+
 </section>
 </main>
 <dialog id="gate"><form id="form">
@@ -131,7 +139,7 @@ const front=`<h2 class="script">Invitation</h2><p>크리스마스 이브날<br>�
 const reverse=`<h2>Dress Code</h2><p>이쁘니한테 맞추겠습니다</p><hr><h2>Rule</h2><b>01</b>조금 더 많이 웃기 (억지로 웃어)<b>02</b>행복하기 (평생)<b>03</b>귀엽게 생기기 (합격)`
 const pages=[[front,reverse],['<h2>Lunch Course</h2>'+lunch.map(([a,b])=>'<p><b>'+a+'</b>'+b+'</p>').join('<hr>')],['<h2 class="script">Dear You</h2>'+letter.map(t=>'<p>'+t+'</p>').join('')]]
 let pending,allowed=-1,turned=false,start
-const gate=$('gate'),pin=$('pin'),card=$('card'),flip=$('flip')
+const gate=$('gate'),pin=$('pin'),card=$('card'),stage=card.parentElement
 function openPage(i){
  if(!i){location.hash='invite';return}
  pending=i;$('name').textContent=titles[i];pin.value='';$('err').textContent='';gate.showModal();pin.focus()
@@ -141,25 +149,64 @@ $('form').onsubmit=e=>{
  if(pin.value!==codes[pending]){$('err').textContent='번호를 다시 확인해 주세요';pin.select();return}
  gate.close();allowed=pending;location.hash=pending===1?'lunch':'letter'
 }
-function turn(value){
- turned=value;card.classList.toggle('back',value)
- Array.from(card.children).forEach((a,i)=>a.setAttribute('aria-hidden',String(i!==Number(value))))
- flip.textContent=value?'←　앞면 보기　·　2 / 2':'1 / 2　·　옆으로 밀거나 눌러서 뒤집기　→'
+
+let angle=0
+function rotate(a){
+ card.style.transform='rotateY('+a+'deg)'
+ card.style.setProperty('--shade',Math.abs(Math.sin(a*Math.PI/180)))
 }
-flip.onclick=()=>turn(!turned)
-card.ontouchstart=e=>start=e.touches.length===1?e.touches[0]:null
-card.ontouchend=e=>{
- if(!start||flip.hidden)return
- const end=e.changedTouches[0],dx=Math.abs(end.clientX-start.clientX)
- if(dx>42&&dx>Math.abs(end.clientY-start.clientY)*1.3)turn(!turned)
+function settle(delta){
  start=null
+ card.classList.remove('dragging')
+ angle+=delta
+ turned=Math.abs(angle%360)===180
+ rotate(angle)
+ Array.from(card.children).forEach((a,i)=>a.setAttribute('aria-hidden',String(i!==Number(turned))))
 }
+stage.onpointerdown=e=>{
+ if(!stage.hasAttribute('role')||!e.isPrimary||e.button!==0||start)return
+ start={id:e.pointerId,x:e.clientX,y:e.clientY,delta:0}
+ stage.setPointerCapture(e.pointerId)
+}
+stage.onpointermove=e=>{
+ if(!start||start.id!==e.pointerId)return
+ const dx=e.clientX-start.x,dy=e.clientY-start.y
+ if(!card.classList.contains('dragging')){
+  if(Math.max(Math.abs(dx),Math.abs(dy))<5)return
+  if(Math.abs(dy)>Math.abs(dx)){start=null;return}
+  card.classList.add('dragging')
+ }
+ start.delta=Math.max(-180,Math.min(180,dx*180/stage.clientWidth))
+ rotate(angle+start.delta)
+}
+stage.onpointerup=e=>{
+ if(start?.id!==e.pointerId)return
+ const d=start.delta
+ settle(Math.abs(d)>=60?Math.sign(d)*180:0)
+}
+stage.onpointercancel=stage.onlostpointercapture=e=>{
+ if(start?.id===e.pointerId)settle(0)
+}
+stage.onkeydown=e=>{
+ if(!stage.hasAttribute('role')||start||!['ArrowLeft','ArrowRight','Enter',' '].includes(e.key))return
+ e.preventDefault()
+ if(!e.repeat)settle(e.key==='ArrowLeft'?-180:180)
+}
+stage.onclick=e=>{if(!e.detail&&stage.hasAttribute('role')&&!start)settle(180)}
 function render(){
  let i=['#invite','#lunch','#letter'].indexOf(location.hash)
  if(i>0&&allowed!==i)i=-1
  allowed=-1;gate.close();$('home').hidden=i>=0;$('detail').hidden=i<0
  card.innerHTML=(pages[i]||[]).map((html,j)=>'<article class="'+(j?'back':'')+'"><div class="flourish">✦ ♥ ✦</div><div>'+html+'</div></article>').join('')
- flip.hidden=i!==0;turn(false);scrollTo(0,0)
+ 
+ const homeButton=document.querySelector('.top button')
+ $('detail').classList.toggle('invite',i===0)
+ homeButton.setAttribute('aria-label','처음으로')
+ homeButton.innerHTML=i===0?'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4l-9 8 9 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>':'‹　처음으로'
+ if(i===0){stage.tabIndex=0;stage.setAttribute('role','group');stage.setAttribute('aria-label','초대장. 좌우로 밀거나 방향키로 뒤집기')}
+ else for(const key of ['role','tabindex','aria-label'])stage.removeAttribute(key)
+ card.style.transition='none';angle=0;settle(0);void card.offsetWidth;card.style.transition=''
+ scrollTo(0,0)
 }
 window.onhashchange=render;render()
 </script><script type="text/plain" id="font-licenses">MaruBuri © NAVER Corporation, NAVER Cultural Foundation. SIL Open Font License 1.1
