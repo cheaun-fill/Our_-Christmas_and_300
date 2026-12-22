@@ -36,7 +36,7 @@ small{font-size:14px}
 .flourish{color:#a87435;letter-spacing:5px}
 
 #detail.invite .top button{width:46px;display:grid;place-items:center}
-.invite .stage{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.invite .stage{touch-action:pinch-zoom;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .invite .stage:active{cursor:grabbing}
 .invite .card{transition:transform .48s cubic-bezier(.2,.68,.24,1)}
 .card.dragging{transition:none}
@@ -165,18 +165,26 @@ function settle(delta){
 }
 stage.onpointerdown=e=>{
  if(!stage.hasAttribute('role')||!e.isPrimary||e.button!==0||start)return
- start={id:e.pointerId,x:e.clientX,y:e.clientY,delta:0}
+ start={id:e.pointerId,x:e.clientX,y:e.clientY,delta:0,width:stage.clientWidth,scroll:window.scrollY,axis:null}
  stage.setPointerCapture(e.pointerId)
 }
 stage.onpointermove=e=>{
  if(!start||start.id!==e.pointerId)return
  const dx=e.clientX-start.x,dy=e.clientY-start.y
- if(!card.classList.contains('dragging')){
-  if(Math.max(Math.abs(dx),Math.abs(dy))<5)return
-  if(Math.abs(dy)>Math.abs(dx)){start=null;return}
-  card.classList.add('dragging')
+ // Keep the chosen axis until release, even when the finger drifts.
+ if(!start.axis){
+  if(Math.abs(dx)>=5 && Math.abs(dx)>=Math.abs(dy)*.6){
+   start.axis='x'
+   card.classList.add('dragging')
+  }else if(e.pointerType==='touch' && Math.abs(dy)>=18 && Math.abs(dy)>Math.abs(dx)*2 && document.documentElement.scrollHeight>innerHeight+1){
+   start.axis='y'
+  }else return
  }
- start.delta=Math.max(-180,Math.min(180,dx*180/stage.clientWidth))
+ if(start.axis==='y'){
+  window.scrollTo(0,start.scroll-dy)
+  return
+ }
+ start.delta=Math.max(-180,Math.min(180,dx*180/start.width))
  rotate(angle+start.delta)
 }
 stage.onpointerup=e=>{
