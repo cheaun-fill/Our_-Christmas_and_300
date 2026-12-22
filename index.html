@@ -136,6 +136,7 @@ nav button,#name{font-family:"Cormorant Garamond",serif}nav button{font-size:21p
 
 }
 
+.heartSlot{height:26px}
 .invite .flourish{position:relative;height:26px;gap:0}
 .love{width:44px;min-height:44px;padding:0;color:#a57133;cursor:pointer;z-index:1;touch-action:manipulation}
 .love span{display:block;font:21px/44px Georgia,serif}
@@ -220,10 +221,10 @@ nav button,#name{font-family:"Cormorant Garamond",serif}nav button{font-size:21p
 <path fill="none" stroke="#f9cf75" stroke-width="1.6" d="M-10 29Q0 34 11 25M-17 50Q0 58 16 45M-23 73Q0 83 21 67"/>
 <circle cx="-8" cy="32" r="3" fill="#ed3942"/><circle cx="6" cy="24" r="3" fill="#ffe08a"/><circle cx="-13" cy="49" r="3" fill="#ed3942"/><circle cx="1" cy="55" r="3" fill="#ffe08a"/><circle cx="13" cy="46" r="3" fill="#ed3942"/><circle cx="-17" cy="73" r="3" fill="#ffe08a"/><circle cx="5" cy="76" r="3" fill="#ed3942"/><circle cx="19" cy="69" r="3" fill="#ffe08a"/></g><use href="#tree" x="262" y="109"/><use href="#tree" x="59" y="130"/>
 <path fill="#fff9ea" d="M40 214Q190 167 310 205V270H40"/>
-<ellipse cx="172" cy="227" rx="58" ry="5" fill="#cccfbd"/>
+<g fill="#cccfbd"><ellipse cx="183" cy="227" rx="32" ry="4"/><ellipse cx="230" cy="222" rx="11" ry="2.6"/></g>
 <g id="pair" transform="translate(13 0)"></g>
 
-<ellipse cx="227" cy="223" rx="19" ry="3" fill="#bac9c0"/>
+
 <g id="usagi" transform="translate(190 154) scale(.133)" stroke="#351f22" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="#fbeec6">
 <path d="M171 370C84 319 124 192 222 172C209 139 164 49 197 54Q217 53 236 104C213 22 252 27 273 94Q285 127 285 163C418 161 445 304 401 361Q431 397 394 407Q378 449 329 463Q349 493 311 488Q276 507 280 473Q232 466 201 425Q140 418 171 370Z"/>
 <path fill="#f5b4b0" stroke="none" d="M229 158Q190 50 210 75Q243 121 250 160ZM268 154Q229 34 251 65Q277 108 278 156Z"/>
@@ -258,8 +259,8 @@ nav button,#name{font-family:"Cormorant Garamond",serif}nav button{font-size:21p
 <footer><button id="prev" aria-label="이전 페이지">‹</button><span id="status" aria-live="polite"></span><button id="next" aria-label="다음 페이지">›</button></footer>
 </section></main>
 <dialog id="gate"><form id="form">
-<h2 id="name"></h2><p><label for="pin">네 자리 비밀번호를 입력해 주세요</label></p>
-<input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required>
+<h2 id="name"></h2><p><label for="pin">여덟 자리 비밀번호를 입력해 주세요</label></p>
+<input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" required>
 <span role="alert" id="err"></span><button class="submit">열어보기</button><button type="button" onclick="gate.close()">취소</button>
 </form></dialog>
 <script>
@@ -324,31 +325,6 @@ nav button,#name{font-family:"Cormorant Garamond",serif}nav button{font-size:21p
  fit()
 })()
 
-// 수정할 곳 — 숫자 4자리, 런치 메뉴, 편지
-const codes=['','1224','0300']
-const lunch=[
-  [
-    "Hors d'oeuvre",
-    "크림치즈 허니 !<br>타르타르 카나페",
-    "비프 타르타르라는 프랑스 요리를 재해석한 요리입니다<br>유림이가 좋아하는 육회와 치즈를 활용한 음식으로<br>오르되브르 스타일에 맞게 핑거 푸드로 만들었습니다<br>먹는 방법은 기호에 맞게 소스를 찍어 드시면 됩니다<br>소스는 총 두 가지로<br>하나는 이 음식에 영감을 받은 프랑스 스타일 소스로<br>허브와 트러플 오일이 들어갔습니다<br>또 다른 하나는<br>저희 식당 시그니처 소스로<br>고급진 육회 소스입니다"
-  ],
-  [
-    "Appetizer",
-    "곤부즈메 연어 포케<br><i>with</i> 와사비 드레싱",
-    "유림이가 좋아하는 연어를 다시마로 감싸 잠깐 숙성시키는<br>곤부즈메 조리법을 활용한 연어 포케입니다<br>전부터 해보고 싶었습니다<br>장점은 그냥 연어 포케를 만드는 것보다<br>물이 덜 생깁니다<br>그리고 더 맛있다고 합니다<br>소스는 유자 폰즈 소스와<br>저희 식당 시그니처 소스<br>오리엔탈 와사비 드레싱 두 종류입니다<br>저도 안 먹어봐서<br>혹시 몰라 두 개씩 준비했어요"
-  ],
-  [
-    "Main dish",
-    "궁중 떡볶이 ?",
-    "어렸을 때 현장 체험 학습을 가면<br>궁중떡볶이를 싸 오는 친구가 항상 한 명씩 있었습니다<br>유림이도 그런 경험이 있을까요<br>그때마다 저는 너무 부러웠습니다<br>언젠가는 꼭<br>피크닉을 가서 궁중떡볶이를 먹으리라 다짐했습니다<br>꿈꾸던 어른이 되었나요<br>저는 해냈습니다<br>사실 그냥 떡볶이 소스가 맛있었습니다<br>그래서 떡 빼고<br>떡의 스타일을 살릴<br>뇨끼와<br>코스 요리에 빠질 수 없는 고기를 넣었습니다<br>그렇게<br>제가 꿈꾸었던 궁중떡볶이는<br><strong>한우 채끝 등심 스테이크 &amp; 버터 시어링 뇨끼와 트러플 간장 주(Jus)가</strong>되었습니다"
-  ],
-  [
-    "Dessert",
-    "요거트 요거트 링링",
-    "이름 짓기가 너무 어려웠습니다<br>요거트에 마스카포네 치즈를 섞어 식감을 살리고<br>과일과 후르츠링을 넣어<br>파르페나 크럼블 컵 비슷한 걸 만들어 봤습니다<br>후르츠링 친구를 만나서 기쁩니다"
-  ]
-]
-const letter=['지난 300일을 떠올리면<br>특별한 날보다 먼저 생각나는 게 있어.<br>별것도 아닌 얘기를 하다가<br>둘이 같이 웃던 순간들.','500일에도, 1000일에도<br>네 하루가 어땠는지 물어볼게.<br>기쁜 얘기엔 같이 신나 하고<br>힘든 날엔 네 얘기를 끝까지 들을게.','우리, 평생 그렇게 같이 웃자.<br>사랑해.']
 const $=s=>document.getElementById(s)
 $('snow').innerHTML=Array.from({length:66},(_,i)=>{
  const duration=6+(i%9)*.72
@@ -361,21 +337,61 @@ const icon=id=>`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use hr
 $('menu').innerHTML=titles.map((t,i)=>`<button onclick="openPage(${i})">${icon(['mail','meal','question'][i])}${t}${icon(i?'lock':'arrow')}</button>`).join('')
 const front=`<h2 class="script ink" aria-label="Invitation"><svg viewBox="0 0 220 67.5" aria-hidden="true"><defs><mask id="pen" maskUnits="userSpaceOnUse" x="-10" y="-8" width="240" height="85"><path pathLength="1" stroke="white" fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M69 23Q69 35 60 30Q52 19 80 14L86 10Q80 8 72 32Q59 68 35 58Q18 53 32 35M69 49L79 34L75 47Q96 23 85 45Q79 55 92 43L97 33Q88 60 101 45L105 31L102 44L112 42L114 27L106 47Q108 55 118 41L126 25L115 49Q122 54 130 40L139 34L130 35Q118 58 134 46L143 33L136 48Q139 54 147 39L154 24L144 47Q148 55 155 42L161 27L153 49L165 41Q175 27 173 41Q166 56 163 45L170 37L177 44L186 34L177 49Q204 22 189 46L198 42M111 34L158 34"/></mask></defs><text mask="url(#pen)" x="110" y="50" text-anchor="middle" fill="currentColor" style="font:400 50px 'Great Vibes'">Invitation</text></svg></h2><p>크리스마스 이브날<br>우리의 300일을 기념하는 전야제에<br>300일을 넘어<br>500일,<br>1000일,<br>그리고 평생을 함께할<br>당신을 초대합니다</p><hr><b>Date &amp; Time</b>2026.12.24 · 7:30 ~<br><small>(Thu and... Christmas Eve)</small><b>Place</b>Everland`
 const reverse=`<h2>Dress Code</h2><p>이쁘니한테 맞추겠습니다</p><hr><h2>Rule</h2><b>01</b>조금 더 많이 웃기 (억지로 웃어)<b>02</b>행복하기 (평생)<b>03</b>귀엽게 생기기 (합격)`
-const pages=[[front,reverse],[],['<h2 class="script">Dear You</h2>'+letter.map(t=>'<p>'+t+'</p>').join('')]]
+const pages=[[front,reverse],[],[]]
 let pending,allowed=-1,turned=false,start
 const gate=$('gate'),pin=$('pin'),card=$('card'),stage=card.parentElement
 function openPage(i){
  if(!i){location.hash='invite';return}
- pending=i;$('name').textContent=titles[i];pin.value='';$('err').textContent='';gate.showModal();pin.focus()
+ pending=i;pin.value='';gate.showModal();verify(i)
 }
-$('form').onsubmit=e=>{
- e.preventDefault()
- if(pin.value!==codes[pending]){$('err').textContent='번호를 다시 확인해 주세요';pin.select();return}
- gate.close();allowed=pending;location.hash=pending===1?'lunch':'letter'
+let requestId=0
+async function verify(id,code){
+ const ticket=++requestId,send=gate.querySelector('.submit'),label=gate.querySelector('label')
+ const checking=code===undefined
+ $('name').textContent=titles[id]
+ $('err').textContent=''
+ pin.hidden=send.hidden=checking
+ pin.disabled=send.disabled=true
+ label.textContent=checking?'공개 시간을 확인하고 있어요':'비밀번호를 확인하고 있어요'
+ try{
+  const r=await fetch('/api/unlock',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,pin:code}),cache:'no-store'})
+  if(ticket!==requestId||!gate.open)return
+  if(r.status===423){
+   $('name').textContent='Not Yet, My Love'
+   label.innerHTML='아직은 비밀이야, 이쁘니 ♥<br><small>2026. 12. 24 00:00 · 한국 시간</small>'
+   pin.hidden=send.hidden=true;return
+  }
+  if(!r.ok&&r.status!==403)throw Error()
+  const result=await r.json()
+  if(ticket!==requestId||!gate.open)return
+  if(result.ready||r.status===403){
+   label.textContent='여덟 자리 비밀번호를 입력해 주세요'
+   pin.disabled=send.disabled=pin.hidden=send.hidden=false
+   if(!checking){$('err').textContent='번호를 다시 확인해 주세요';pin.value=''}
+   pin.focus();return
+  }
+  if(!Array.isArray(result.value))throw Error()
+  if(id===1)sheets=result.value
+  else pages[2]=['<h2 class="script">Dear You</h2>'+result.value.map(t=>'<p>'+t+'</p>').join('')]
+  gate.close();allowed=id
+  const hash=id===1?'#lunch':'#letter'
+  if(location.hash===hash)render();else location.hash=hash
+ }catch{
+  if(ticket!==requestId)return
+  pin.hidden=send.hidden=true
+  label.textContent=location.protocol==='file:'?'배포된 웹사이트에서 열어 주세요':'서버에 연결할 수 없어요. 다시 열어 주세요.'
+ }
 }
-
+$('form').onsubmit=e=>{e.preventDefault();if(!pin.disabled)verify(pending,pin.value)}
+gate.addEventListener('close',()=>{pin.value=''})
 let angle=0
 function rotate(a){
+ const slot=card.children[Math.cos(a*Math.PI/180)<0?1:0]?.querySelector('.heartSlot')
+ if(slot&&!slot.firstChild){
+  const shared=card.querySelector('.flourish')
+  shared.querySelectorAll('.note,.puff').forEach(el=>el.remove())
+  slot.append(shared)
+ }
  card.style.transform='rotateY('+a+'deg)'
  card.style.setProperty('--shade',Math.abs(Math.sin(a*Math.PI/180)))
 }
@@ -454,6 +470,13 @@ function surprise(box){
  setTimeout(()=>note.remove(),2000)
 }
 function decorate(){
+ const shared=card.querySelector('.flourish')
+ card.querySelectorAll('.flourish').forEach(box=>{
+  const slot=document.createElement('div')
+  slot.className='heartSlot'
+  box.replaceWith(slot)
+ })
+ card.querySelector('.heartSlot').append(shared)
  card.querySelectorAll('.flourish').forEach(box=>{
   box.removeAttribute('aria-hidden')
   box.innerHTML=box.innerHTML.replace('♥','<button class="love" aria-label="하트 메시지"><span>♥</span></button>')
@@ -475,7 +498,7 @@ function decorate(){
 function render(){
  stopHint()
  let i=['#invite','#lunch','#letter'].indexOf(location.hash)
- if(i>0&&allowed!==i)i=-1
+ if(i>0&&allowed!==i)i=-1; if(i!==1)sheets=[];if(i!==2)pages[2]=[]
  allowed=-1;gate.close();$('home').hidden=i>=0;$('detail').hidden=i<0||i===1;book.hidden=i!==1;cancelAnimationFrame(frame);frame=0;drag=null;if(i===1)openBook();else leaves.replaceChildren()
  card.innerHTML=(pages[i]||[]).map((html,j)=>'<article class="'+(j?'back':'')+'"><div class="flourish" aria-hidden="true"><svg viewBox="0 0 38 26"><path fill="currentColor" d="M28 3Q29 12 38 13Q29 14 28 23Q27 14 18 13Q27 12 28 3M10 0Q11 6 16 7Q11 8 10 14Q9 8 4 7Q9 6 10 0M14 16L16 20L20 21L16 22L14 26L12 22L8 21L12 20Z"/></svg>♥<svg viewBox="0 0 38 26"><path fill="currentColor" d="M10 3Q11 12 20 13Q11 14 10 23Q9 14 0 13Q9 12 10 3"/></svg></div><div>'+html+'</div></article>').join('')
  
@@ -491,9 +514,7 @@ function render(){
 
 const book=$('book'),leaves=$('leaves')
 const deco='<div class="flourish" aria-hidden="true"><svg viewBox="0 0 38 26"><path fill="currentColor" d="M28 3Q29 12 38 13Q29 14 28 23Q27 14 18 13Q27 12 28 3M10 0Q11 6 16 7Q11 8 10 14Q9 8 4 7Q9 6 10 0M14 16L16 20L20 21L16 22L14 26L12 22L8 21L12 20Z"/></svg>♥<svg viewBox="0 0 38 26"><path fill="currentColor" d="M10 3Q11 12 20 13Q11 14 10 23Q9 14 0 13Q9 12 10 3"/></svg></div>'
-const sheets=[
- '<h2>March 1</h2><small>Memories and the restaurant<br>Chaeun, and my <span style="font-size:1.2em;line-height:0">1</span>st Yurim</small><hr><dl><dt>MAIN CHEF</dt><dd>Chaeun</dd><dt>SOUS CHEF</dt><dd>Yurim</dd></dl><aside><span>안내</span>이상해 보여도 맛있게 먹어주세요</aside>',
- ...lunch.map(([course,dish,...text],i)=>'<div class="roman">'+['I','II','III','IV'][i]+'</div><h2>'+course+'</h2><hr><h3>'+dish+'</h3><hr><div class="notes">'+text.map(t=>'<p>'+t+'</p>').join('')+'</div>')]
+let sheets=[]
 let page=0,drag,frame,progress=0
 function showPage(n){
  cancelAnimationFrame(frame);frame=0;drag=null;progress=0;page=n
