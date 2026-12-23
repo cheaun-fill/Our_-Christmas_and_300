@@ -164,7 +164,7 @@ nav button,#name{font-family:"Cormorant Garamond",serif}nav button{font-size:21p
 @keyframes gleam{0%,100%{opacity:.35}50%{opacity:1}}
 @media(prefers-reduced-motion:no-preference){#music[aria-pressed=true] svg{animation:chime 4.5s ease-in-out infinite}#music[aria-pressed=true] .glints{animation:gleam 2s ease-in-out infinite}}
 @media(max-height:700px){#music{width:47px;height:61px}}
-</style>
+#gate [hidden]{display:none!important}</style>
 <body><canvas id="winter" aria-hidden="true"></canvas>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <path id="mail" d="M2 5h20v14H2z M2 5l10 8L22 5"/>
@@ -260,8 +260,8 @@ nav button,#name{font-family:"Cormorant Garamond",serif}nav button{font-size:21p
 </section></main>
 <dialog id="gate"><form id="form">
 <h2 id="name"></h2><p><label for="pin">여덟 자리 비밀번호를 입력해 주세요</label></p>
-<input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" required>
-<span role="alert" id="err"></span><button class="submit">열어보기</button><button type="button" onclick="gate.close()">취소</button>
+<input hidden disabled id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" required>
+<span role="alert" id="err"></span><button hidden disabled class="submit">열어보기</button><button type="button" onclick="gate.close()">취소</button>
 </form></dialog>
 <script>
 ;(()=>{
@@ -342,7 +342,7 @@ let pending,allowed=-1,turned=false,start
 const gate=$('gate'),pin=$('pin'),card=$('card'),stage=card.parentElement
 function openPage(i){
  if(!i){location.hash='invite';return}
- pending=i;pin.value='';gate.showModal();verify(i)
+ pending=i;pin.value='';verify(i);gate.showModal()
 }
 let requestId=0
 async function verify(id,code){
@@ -354,6 +354,7 @@ async function verify(id,code){
  pin.disabled=send.disabled=true
  label.textContent=checking?'공개 시간을 확인하고 있어요':'비밀번호를 확인하고 있어요'
  try{
+  if(location.protocol==="file:")throw Error()
   const r=await fetch('/api/unlock',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,pin:code}),cache:'no-store'})
   if(ticket!==requestId||!gate.open)return
   if(r.status===423){
@@ -364,7 +365,8 @@ async function verify(id,code){
   if(!r.ok&&r.status!==403)throw Error()
   const result=await r.json()
   if(ticket!==requestId||!gate.open)return
-  if(result.ready||r.status===403){
+  if(checking && !(r.status===200 && result.ready===true))throw Error()
+  if(checking||r.status===403){
    label.textContent='여덟 자리 비밀번호를 입력해 주세요'
    pin.disabled=send.disabled=pin.hidden=send.hidden=false
    if(!checking){$('err').textContent='번호를 다시 확인해 주세요';pin.value=''}
